@@ -1,42 +1,48 @@
-import * as PIXI from "pixi.js";
-import Bump from "./utils/bump";
+import "phaser";
 import Player from "./entities/player";
+import SelectionBox from "./engine/selectionBox";
 
-//Modules
-const bump = new Bump(PIXI);
+export default class MainScene extends Phaser.Scene {
+  player!: Player;
+  constructor() {
+    super("MainScene");
+  }
 
-export const app = new PIXI.Application({
-  width: 512,
-  height: 512,
-  antialias: true,
-  transparent: false,
-  resolution: 1,
-});
+  preload() {
+    this.load.image("target", "assets/demoscene/ball.png");
+    this.load.image("background", "assets/skies/underwater1.png");
+    Player.preload(this);
+  }
 
-let gameScene: PIXI.Container;
-let gameContainer: PIXI.Graphics;
-let player: Player;
-let state: (delta?: any) => void;
+  create() {
+    this.physics.world.setBounds(0, 0, 1600, 1200);
 
-const setup = () => {
-  gameScene = new PIXI.Container();
-  app.stage.addChild(gameScene);
+    const background = this.add.image(800, 600, "background");
+    this.player = new Player(this, 200, 400, "player_handgun");
+    this.player.create();
+    background.setOrigin(0.5, 0.5).setDisplaySize(1600, 1200);
 
-  player = new Player(0, 0);
+    const selectionBox = new SelectionBox(this);
+    selectionBox.create();
+  }
+  update() {
+    this.player.update();
+  }
+}
 
-  gameScene.addChild(player.getGraphics());
-
-  state = play;
-  app.ticker.add((delta) => gameLoop(delta));
+const config = {
+  type: Phaser.AUTO,
+  backgroundColor: "#125555",
+  width: 800,
+  height: 600,
+  physics: {
+    default: "arcade",
+    arcade: {
+      gravity: { y: 0 },
+      debug: true,
+    },
+  },
+  scene: MainScene,
 };
 
-function gameLoop(delta: any) {
-  state(delta);
-}
-
-function play(delta: any) {
-  player.setX(player.x + player.vx);
-  const playerHitContainer = bump.contain(player.getGraphics(), app.screen);
-}
-
-app.loader.load(setup);
+export const game = new Phaser.Game(config);
