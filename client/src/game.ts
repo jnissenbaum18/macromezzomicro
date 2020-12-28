@@ -1,20 +1,32 @@
-var config = {
+const jsdomWindow: any = window;
+const io = jsdomWindow.io;
+
+export default class ClientScene extends Phaser.Scene {
+  socket: any;
+  constructor() {
+    super("ClientScene");
+  }
+
+  preload() {
+    console.log("client preloading...");
+  }
+  create() {
+    console.log("client scene created");
+
+    this.socket = io();
+  }
+  update() {}
+}
+
+const config = {
   type: Phaser.AUTO,
   parent: "phaser-example",
   width: 800,
   height: 200,
-  scene: {
-    preload: () => {
-      console.log("client preload...");
-    },
-    create: () => {
-      console.log("client scene created");
-    },
-    update: () => {},
-  },
+  scene: ClientScene,
 };
 
-var game = new Phaser.Game(config);
+const game = new Phaser.Game(config);
 /* 
 //Client should continue to react to events even when window is unfocused
 Game.init = function () {
@@ -29,7 +41,6 @@ function preload() {
 
 function create() {
   var self = this;
-  this.socket = io();
   this.players = this.add.group();
 
   this.socket.on("updateScore", function (scores) {
