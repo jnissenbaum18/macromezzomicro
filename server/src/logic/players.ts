@@ -1,10 +1,21 @@
 import * as Phaser from "phaser";
 
+import PlayerPhysicsGroup from "../engine/playerPhysicsGroup";
+
+export interface IPlayerInput {
+  left: boolean;
+  right: boolean;
+  up: boolean;
+  down: boolean;
+  mouseLeft: boolean;
+  mouseRight: boolean;
+}
+
 export interface IPlayer {
   rotation: number;
   x: number;
   y: number;
-  playerId: number;
+  playerId: string;
   team: string;
   originX: number;
   originY: number;
@@ -14,10 +25,18 @@ export interface IPlayer {
   angularDrag: number;
   maxVelocity: number;
   texture: string;
-  // input: Input
+  input: IPlayerInput;
 }
 
-function createPlayer(playerId: number): IPlayer {
+function createPlayer(playerId: string): IPlayer {
+  const playerInput: IPlayerInput = {
+    left: false,
+    right: false,
+    up: false,
+    down: false,
+    mouseLeft: false,
+    mouseRight: false,
+  };
   const player: IPlayer = {
     rotation: 0,
     x: Math.floor(Math.random() * 700) + 50,
@@ -32,41 +51,39 @@ function createPlayer(playerId: number): IPlayer {
     angularDrag: 100,
     maxVelocity: 200,
     texture: "ship",
+    input: playerInput,
   };
   return player;
 }
 
-export class Players {
-  physicsGroup: Phaser.Physics.Arcade.Group;
+export default class Players {
   scene: Phaser.Scene;
-  readonly playerMap: Map<number, IPlayer>;
+  physicsGroup: PlayerPhysicsGroup;
+  readonly playerMap: Map<string, IPlayer>;
   constructor(scene: Phaser.Scene) {
     this.scene = scene;
-    this.physicsGroup = this.scene.physics.add.group();
     this.playerMap = new Map();
+    this.physicsGroup = new PlayerPhysicsGroup(scene);
   }
-  addPlayer(playerId: number): IPlayer {
+  addPlayer(playerId: string): IPlayer {
     const player = createPlayer(playerId);
-    console.log("new player ", player);
-    //https://github.com/photonstorm/phaser/issues/5468
-    // const playerPhysics = this.scene.physics.add
-    //   .image(player.x, player.y, player.texture)
-    //   .setOrigin(player.originX, player.originY)
-    //   .setDisplaySize(player.displaySizeWidth, player.displaySizeHeight)
-    //   .setDrag(player.drag)
-    //   .setAngularDrag(player.angularDrag)
-    //   .setMaxVelocity(player.maxVelocity);
-
+    this.physicsGroup.addPlayerPhysics(player);
     this.playerMap.set(player.playerId, player);
-    // this.physicsGroup.add(playerPhysics);
     return player;
   }
-  removePlayer(playerId: number) {
-    this.physicsGroup.getChildren().forEach((player) => {
-      /* if (playerId === player.playerId) {
-            player.destroy();
-        } */
-    });
+  removePlayer(playerId: string) {
+    this.physicsGroup.removePlayerPhysics(playerId);
     this.playerMap.delete(playerId);
+  }
+  handlePlayerInput(playerId: string, inputData: IPlayerInput) {
+    const player: IPlayer | undefined = this.playerMap.get(playerId);
+    if (!player) {
+      return;
+    }
+    player.input = inputData;
+    this.playerMap.set(playerId, player);
+  }
+  updatePlayers() {
+    this.physicsGroup.updatePlayerMovement(this.playerMap);
   }
 }

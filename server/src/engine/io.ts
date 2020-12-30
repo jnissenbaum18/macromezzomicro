@@ -1,12 +1,19 @@
 import { Socket } from "socket.io";
 import * as Phaser from "phaser";
 
-import { Players } from "../logic/players";
+import Players from "../logic/players";
 
-export const EVENTS = {
+export const GAME_EVENTS = {
   currentPlayers: "currentPlayers",
   newPlayer: "newPlayer",
   userDisconnect: "userDisconnect",
+  playerInput: "playerInput",
+  updatePlayers: "updatePlayers",
+};
+
+export const IO_EVENTS = {
+  connection: "connection",
+  disconnect: "disconnect",
 };
 
 export default class IO {
@@ -15,21 +22,36 @@ export default class IO {
     this.io = socket;
   }
   createEvents(players: Players) {
-    this.io.on("connection", (socket) => {
+    this.io.on(IO_EVENTS.connection, (socket: Socket) => {
       console.log("User connected");
 
-      const player = players.addPlayer(socket.id);
-
-      socket.emit(EVENTS.currentPlayers, players.playerMap);
-
-      socket.broadcast.emit(EVENTS.newPlayer, player);
-      socket.on("disconnect", () => {
-        console.log("User disconnected");
-
-        players.removePlayer(socket.id);
-
-        socket.emit(EVENTS.userDisconnect, socket.id);
-      });
+      this.onConnect(socket, players);
+      this.onPlayerInput(socket, players);
+      this.onDisconnect(socket, players);
     });
+  }
+  onConnect(socket: Socket, players: Players) {
+    const player = players.addPlayer(socket.id);
+
+    socket.emit(GAME_EVENTS.currentPlayers, players.playerMap);
+
+    socket.broadcast.emit(GAME_EVENTS.newPlayer, player);
+  }
+  onDisconnect(socket: Socket, players: Players) {
+    socket.on(IO_EVENTS.disconnect, () => {
+      console.log("User disconnected");
+
+      players.removePlayer(socket.id);
+
+      this.io.emit(GAME_EVENTS.userDisconnect, socket.id);
+    });
+  }
+  onPlayerInput(socket: Socket, players: Players) {
+    socket.on(GAME_EVENTS.playerInput, (inputData) => {
+      players.handlePlayerInput(socket.id, inputData);
+    });
+  }
+  onUpdatePlayers(players: Players) {
+    this.io.emit(GAME_EVENTS.updatePlayers, players);
   }
 }

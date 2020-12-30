@@ -1,7 +1,7 @@
 import * as Phaser from "phaser";
 
 import IO from "./engine/io";
-import { Players, IPlayer } from "./logic/players";
+import Players, { IPlayer } from "./logic/players";
 
 /* A little bit of JSDOM magic. JSDOM is running this file
 in its own simulated window instance. Therefore, this file
@@ -26,7 +26,10 @@ export default class ServerScene extends Phaser.Scene {
     this.players = new Players(this);
     this.io.createEvents(this.players);
   }
-  update() {}
+  update() {
+    this.players.updatePlayers();
+    this.io.onUpdatePlayers(this.players);
+  }
 }
 
 const config = {
