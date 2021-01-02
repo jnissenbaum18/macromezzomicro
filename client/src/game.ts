@@ -20,8 +20,12 @@ export default class ClientScene extends Phaser.Scene {
   preload() {
     console.log("client preloading...");
     this.load.image(
-      "tiles",
-      "../assets/tilesets/0x72-industrial-tileset-32px-extruded.png"
+      "kenny_platformer_64x64",
+      "assets/tilemaps/tiles/kenny_platformer_64x64.png"
+    );
+    this.load.tilemapTiledJSON(
+      "multiple-layers-map",
+      "assets/tilemaps/maps/multiple-layers.json"
     );
   }
   create() {
@@ -32,16 +36,26 @@ export default class ClientScene extends Phaser.Scene {
 
     this.socket.on(GAME_EVENTS.newMap, (mapTiles: IMapTiles) => {
       this.map = this.make.tilemap({
-        data: mapTiles,
-        tileWidth: 16,
-        tileHeight: 16,
+        // data: mapTiles,
+        key: "multiple-layers-map",
+        tileWidth: 64,
+        tileHeight: 64,
       });
-      const tiles = this.map.addTilesetImage(
-        "0x72-industrial-tileset-32px-extruded",
-        "tiles"
-      );
+      const tiles = this.map.addTilesetImage("kenny_platformer_64x64");
 
-      this.mapGroundLayer = this.map.createLayer(0, tiles);
+      const rockLayer = this.map.createLayer("Rock Layer", tiles, 0, 0);
+      const waterLayer = this.map.createLayer("Water Layer", tiles, 0, 0);
+      const platformLayer = this.map.createLayer("Platform Layer", tiles, 0, 0);
+      const stuffLayer = this.map.createLayer("Stuff Layer", tiles, 0, 0);
+      this.mapGroundLayer = platformLayer;
+
+      rockLayer.alpha = 0.5;
+      waterLayer.alpha = 0.5;
+      platformLayer.alpha = 0.5;
+      stuffLayer.alpha = 0.5;
+
+      selectLayer(this.map, platformLayer);
+
       this.mainCamera.setSceneBounds(this.map);
     });
 
@@ -56,9 +70,9 @@ export default class ClientScene extends Phaser.Scene {
     });
     this.marker = this.add.graphics();
     this.marker.lineStyle(5, 0xffffff, 1);
-    this.marker.strokeRect(0, 0, 16, 16);
+    this.marker.strokeRect(0, 0, 64, 64);
     this.marker.lineStyle(3, 0xff4f78, 1);
-    this.marker.strokeRect(0, 0, 16, 16);
+    this.marker.strokeRect(0, 0, 64, 64);
   }
   update(time: any, delta: any) {
     this.controls.update(delta);
@@ -81,7 +95,6 @@ export default class ClientScene extends Phaser.Scene {
         pointerTileXY.y
       );
       this.marker.setPosition(snappedWorldPoint.x, snappedWorldPoint.y);
-      console.log(snappedWorldPoint.x, snappedWorldPoint.y);
     }
   }
 }
@@ -89,131 +102,18 @@ export default class ClientScene extends Phaser.Scene {
 const config = {
   type: Phaser.AUTO,
   parent: "phaser-example",
-  zoom: 4,
-  width: 200,
-  height: 200,
+  zoom: 1,
+  width: 800,
+  height: 800,
   scene: ClientScene,
 };
 
 const game = new Phaser.Game(config);
-/* 
-//Client should continue to react to events even when window is unfocused
-Game.init = function () {
-  game.stage.disableVisibilityChange = true;
-};
 
-function preload() {
-  this.load.image("ship", "assets/spaceShips_001.png");
-  this.load.image("otherPlayer", "assets/enemyBlack5.png");
-  this.load.image("star", "assets/sta`r_gold.png");
+function selectLayer(map: any, layer: any) {
+  // You can use map.setLayer(...) or map.layer. Either can be set using a layer name, layer
+  // index, StaticTilemapLayer/DynamicTilemapLayer.
+  map.setLayer(layer);
+
+  layer.alpha = 1;
 }
-
-function create() {
-  var self = this;
-  this.players = this.add.group();
-
-  this.socket.on("updateScore", function (scores) {
-    self.blueScoreText.setText("Blue: " + scores.blue);
-    self.redScoreText.setText("Red: " + scores.red);
-  });
-
-  this.socket.on("starLocation", function (starLocation) {
-    if (!self.star) {
-      self.star = self.add.image(starLocation.x, starLocation.y, "star");
-    } else {
-      self.star.setPosition(starLocation.x, starLocation.y);
-    }
-  });
-
-  this.cursors = this.input.keyboard.createCursorKeys();
-  this.leftKeyPressed = false;
-  this.rightKeyPressed = false;
-  this.upKeyPressed = false;
-
-  this.blueScoreText = this.add.text(16, 16, "", {
-    fontSize: "32px",
-    fill: "#0000FF",
-  });
-  this.redScoreText = this.add.text(584, 16, "", {
-    fontSize: "32px",
-    fill: "#FF0000",
-  });
-
-  this.socket.on("currentPlayers", function (players) {
-    Object.keys(players).forEach(function (id) {
-      if (players[id].playerId === self.socket.id) {
-        displayPlayers(self, players[id], "ship");
-      } else {
-        displayPlayers(self, players[id], "otherPlayer");
-      }
-    });
-  });
-
-  this.socket.on("newPlayer", function (playerInfo) {
-    displayPlayers(self, playerInfo, "otherPlayer");
-  });
-
-  this.socket.on("user disconnect", function (playerId) {
-    self.players.getChildren().forEach(function (player) {
-      if (playerId === player.playerId) {
-        player.destroy();
-      }
-    });
-  });
-
-  this.socket.on("playerUpdates", function (players) {
-    Object.keys(players).forEach(function (id) {
-      self.players.getChildren().forEach(function (player) {
-        if (players[id].playerId === player.playerId) {
-          player.setRotation(players[id].rotation);
-          player.setPosition(players[id].x, players[id].y);
-        }
-      });
-    });
-  });
-}
-
-function update() {
-  const left = this.leftKeyPressed;
-  const right = this.rightKeyPressed;
-  const up = this.upKeyPressed;
-
-  if (this.cursors.left.isDown) {
-    this.leftKeyPressed = true;
-  } else if (this.cursors.right.isDown) {
-    this.rightKeyPressed = true;
-  } else {
-    this.leftKeyPressed = false;
-    this.rightKeyPressed = false;
-  }
-
-  if (this.cursors.up.isDown) {
-    this.upKeyPressed = true;
-  } else {
-    this.upKeyPressed = false;
-  }
-
-  if (
-    left !== this.leftKeyPressed ||
-    right !== this.rightKeyPressed ||
-    up !== this.upKeyPressed
-  ) {
-    this.socket.emit("playerInput", {
-      left: this.leftKeyPressed,
-      right: this.rightKeyPressed,
-      up: this.upKeyPressed,
-    });
-  }
-}
-
-function displayPlayers(self, playerInfo, sprite) {
-  const player = self.add
-    .sprite(playerInfo.x, playerInfo.y, sprite)
-    .setOrigin(0.5, 0.5)
-    .setDisplaySize(53, 40);
-  if (playerInfo.team === "blue") player.setTint(0x0000ff);
-  else player.setTint(0xff0000);
-  player.playerId = playerInfo.playerId;
-  self.players.add(player);
-}
- */
