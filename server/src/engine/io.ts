@@ -2,6 +2,7 @@ import { Socket } from "socket.io";
 import * as Phaser from "phaser";
 
 import Players from "../logic/players";
+import { IMapTiles } from "../logic/worldMap";
 
 export const GAME_EVENTS = {
   currentPlayers: "currentPlayers",
@@ -9,6 +10,7 @@ export const GAME_EVENTS = {
   userDisconnect: "userDisconnect",
   playerInput: "playerInput",
   updatePlayers: "updatePlayers",
+  newMap: "newMap",
 };
 
 export const IO_EVENTS = {
@@ -21,11 +23,12 @@ export default class IO {
   constructor(socket: Socket) {
     this.io = socket;
   }
-  createEvents(players: Players) {
+  createEvents(players: Players, worldMap: IMapTiles) {
     this.io.on(IO_EVENTS.connection, (socket: Socket) => {
       console.log("User connected");
 
       this.onConnect(socket, players);
+      this.onMapCreation(socket, worldMap);
       this.onPlayerInput(socket, players);
       this.onDisconnect(socket, players);
     });
@@ -45,6 +48,9 @@ export default class IO {
 
       this.io.emit(GAME_EVENTS.userDisconnect, socket.id);
     });
+  }
+  onMapCreation(socket: Socket, worldMap: IMapTiles) {
+    socket.emit(GAME_EVENTS.newMap, worldMap);
   }
   onPlayerInput(socket: Socket, players: Players) {
     socket.on(GAME_EVENTS.playerInput, (inputData) => {
