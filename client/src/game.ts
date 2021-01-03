@@ -6,14 +6,21 @@ import { IMapTiles } from "../../server/src/logic/worldMap";
 
 import MainCamera from "./engine/mainCamera";
 import MainMap from "./engine/mainMap";
+import MicroControls from "./engine/microControls";
+import DebugControls from "./engine/debugControls";
+import Player, { PLAYER_STATE } from "./logic/player";
 
 export default class ClientScene extends Phaser.Scene {
   socket: any;
-  controls!: Phaser.Cameras.Controls.FixedKeyControl;
   mainCamera!: MainCamera;
   mainMap!: MainMap;
+  player!: Player;
+  microControls!: MicroControls;
+  debugControls!: DebugControls;
+  debugEnabled: boolean;
   constructor() {
     super("ClientScene");
+    this.debugEnabled = false;
   }
 
   preload() {
@@ -29,29 +36,40 @@ export default class ClientScene extends Phaser.Scene {
   }
   create() {
     console.log("client scene created");
+
+    //Init engine
     this.socket = io();
-
     this.mainCamera = new MainCamera(this);
+    this.microControls = new MicroControls(this, this.mainCamera);
 
+    //Init game logic
+    this.player = new Player();
+
+    this.debugControls = new DebugControls(this, this.player);
+
+    this.player.setPlayerState(PLAYER_STATE.inGameMicro);
+
+    //Establish IO connection and generate game
     this.socket.on(GAME_EVENTS.newMap, (mapTiles: IMapTiles) => {
       this.mainMap = new MainMap(this, mapTiles);
       this.mainCamera.setSceneBounds(this.mainMap.map);
     });
 
-    const cursors = this.input.keyboard.createCursorKeys();
-    this.controls = new Phaser.Cameras.Controls.FixedKeyControl({
-      camera: this.mainCamera.camera,
-      left: cursors.left,
-      right: cursors.right,
-      up: cursors.up,
-      down: cursors.down,
-      speed: 0.5,
+    this.input.keyboard.on("keydown-BACKTICK", (event: any) => {
+      this.debugEnabled = !this.debugEnabled;
+      console.log("toggle debug mode, set to: ", this.debugEnabled);
     });
   }
   update(time: any, delta: any) {
-    this.controls.update(delta);
-    if (this.mainMap) {
-      this.mainMap.updateMarker();
+    this.debugControls.setDebugEnabled(this.debugEnabled);
+    if (this.player.state === PLAYER_STATE.inGameMicro) {
+      this.microControls.update(time, delta);
+    }
+    if (this.player.state === PLAYER_STATE.inGameMacro) {
+      // this.microControls.update(time, delta);
+      if (this.mainMap) {
+        this.mainMap.updateMarker();
+      }
     }
   }
 }
