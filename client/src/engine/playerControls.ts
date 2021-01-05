@@ -1,0 +1,100 @@
+import * as Phaser from "phaser";
+
+import Player, { PLAYER_STATE } from "../logic/player";
+import MainCamera from "./mainCamera";
+import SelectionBox from "./selectionBox";
+
+export default class PlayerControls {
+  scene: Phaser.Scene;
+  player: Player;
+  debugEnabled: boolean;
+  mainCamera: MainCamera;
+  selectionBox: SelectionBox;
+  cameraControls!: Phaser.Cameras.Controls.FixedKeyControl;
+  constructor(scene: Phaser.Scene, mainCamera: MainCamera, player: Player) {
+    this.scene = scene;
+    this.player = player;
+    this.mainCamera = mainCamera;
+    this.selectionBox = new SelectionBox(this.scene, (selection) => {
+      console.log("selected ", selection);
+    });
+    this.debugEnabled = false;
+  }
+  create() {
+    this.scene.input.keyboard.on("keydown-A", (event: any) => {
+      if (this.debugEnabled) {
+        this.player.setPlayerState(PLAYER_STATE.inGameMacro);
+      }
+    });
+    this.scene.input.keyboard.on("keydown-E", (event: any) => {
+      if (this.debugEnabled) {
+        this.player.setPlayerState(PLAYER_STATE.inGameMezzo);
+      }
+    });
+    this.scene.input.keyboard.on("keydown-I", (event: any) => {
+      if (this.debugEnabled) {
+        this.player.setPlayerState(PLAYER_STATE.inGameMicro);
+      }
+    });
+    this.scene.input.keyboard.on("keydown-Q", (event: any) => {
+      if (this.debugEnabled) {
+        console.log(this.player.state);
+      }
+    });
+
+    this.scene.input.on(
+      "pointerdown",
+      (
+        pointer: Phaser.Input.Pointer,
+        currentlyOver: Phaser.GameObjects.GameObject[]
+      ) => {
+        if (this.player.state === PLAYER_STATE.inGameMacro) {
+          this.selectionBox.handlePointerDown(pointer, currentlyOver);
+        }
+      }
+    );
+    this.scene.input.on(
+      "pointermove",
+      (
+        pointer: Phaser.Input.Pointer,
+        currentlyOver: Phaser.GameObjects.GameObject[]
+      ) => {
+        if (this.player.state === PLAYER_STATE.inGameMacro) {
+          this.selectionBox.handlePointerMove(pointer, currentlyOver);
+        }
+      }
+    );
+    this.scene.input.on(
+      "pointerup",
+      (
+        pointer: Phaser.Input.Pointer,
+        currentlyOver: Phaser.GameObjects.GameObject[]
+      ) => {
+        if (this.player.state === PLAYER_STATE.inGameMacro) {
+          this.selectionBox.handlePointerUp(pointer, currentlyOver);
+        }
+      }
+    );
+
+    const cursors = this.scene.input.keyboard.createCursorKeys();
+    this.cameraControls = new Phaser.Cameras.Controls.FixedKeyControl({
+      camera: this.mainCamera.camera,
+      left: cursors.left,
+      right: cursors.right,
+      up: cursors.up,
+      down: cursors.down,
+      speed: 0.5,
+    });
+  }
+  update(time: any, delta: any) {
+    if (this.player.state === PLAYER_STATE.inGameMicro) {
+      this.cameraControls.update(delta);
+    }
+    if (this.player.state === PLAYER_STATE.inGameMacro) {
+      // this.cameraControls.update(delta);
+    }
+  }
+  setDebugEnabled(enabled: boolean) {
+    this.debugEnabled = enabled;
+  }
+}

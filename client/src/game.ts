@@ -6,17 +6,16 @@ import { IMapTiles } from "../../server/src/logic/worldMap";
 
 import MainCamera from "./engine/mainCamera";
 import MainMap from "./engine/mainMap";
-import MicroControls from "./engine/microControls";
-import DebugControls from "./engine/debugControls";
+import PlayerControls from "./engine/playerControls";
 import Player, { PLAYER_STATE } from "./logic/player";
+import MapPhysics from "../../server/src/engine/mapPhysics";
 
 export default class ClientScene extends Phaser.Scene {
   socket: any;
   mainCamera!: MainCamera;
   mainMap!: MainMap;
   player!: Player;
-  microControls!: MicroControls;
-  debugControls!: DebugControls;
+  playerControls!: PlayerControls;
   debugEnabled: boolean;
   constructor() {
     super("ClientScene");
@@ -37,15 +36,20 @@ export default class ClientScene extends Phaser.Scene {
   create() {
     console.log("client scene created");
 
-    //Init engine
-    this.socket = io();
-    this.mainCamera = new MainCamera(this);
-    this.microControls = new MicroControls(this, this.mainCamera);
-
     //Init game logic
     this.player = new Player();
 
-    this.debugControls = new DebugControls(this, this.player);
+    //Init engine
+    this.socket = io();
+    this.mainCamera = new MainCamera(this);
+
+    this.playerControls = new PlayerControls(
+      this,
+      this.mainCamera,
+      this.player
+    );
+
+    this.playerControls.create();
 
     this.player.setPlayerState(PLAYER_STATE.inGameMicro);
 
@@ -61,22 +65,32 @@ export default class ClientScene extends Phaser.Scene {
     });
   }
   update(time: any, delta: any) {
-    this.debugControls.setDebugEnabled(this.debugEnabled);
-    if (this.player.state === PLAYER_STATE.inGameMicro) {
-      this.microControls.update(time, delta);
-    }
-    if (this.player.state === PLAYER_STATE.inGameMacro) {
-      // this.microControls.update(time, delta);
-      if (this.mainMap) {
-        this.mainMap.updateMarker();
-      }
-    }
+    this.playerControls.setDebugEnabled(this.debugEnabled);
+    this.playerControls.update(time, delta);
+    // if (this.player.state === PLAYER_STATE.inGameMicro) {
+    //   this.microControls.setMicroEnabled(true);
+    //   this.microControls.update(time, delta);
+    // }
+    // if (this.player.state === PLAYER_STATE.inGameMacro) {
+    //   this.macroControls.setMacroEnabled(true);
+    //   this.macroControls.update(time, delta);
+    //   if (this.mainMap) {
+    //     this.mainMap.updateMarker();
+    //   }
+    // }
   }
 }
 
 const config = {
   type: Phaser.AUTO,
   parent: "phaser-example",
+  physics: {
+    default: "arcade",
+    arcade: {
+      gravity: { y: 0 },
+      debug: true,
+    },
+  },
   zoom: 1,
   width: 800,
   height: 800,
