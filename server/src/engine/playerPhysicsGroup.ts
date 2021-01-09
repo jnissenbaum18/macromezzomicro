@@ -50,7 +50,7 @@ export default class PlayerPhysicsGroup {
   }
   addPlayerPhysics(player: IPlayer) {
     //https://github.com/photonstorm/phaser/issues/5468
-    /* const playerBody: PlayerBody = this.scene.physics.add
+    const playerBody: PlayerBody = this.scene.physics.add
       .image(player.x, player.y, player.texture)
       .setOrigin(player.originX, player.originY)
       .setDisplaySize(player.displaySizeWidth, player.displaySizeHeight)
@@ -58,7 +58,7 @@ export default class PlayerPhysicsGroup {
       .setAngularDrag(player.angularDrag)
       .setMaxVelocity(player.maxVelocity);
     playerBody.playerId = player.playerId;
-    this.physicsGroup.add(playerBody); */
+    this.physicsGroup.add(playerBody);
   }
   removePlayerPhysics(playerId: string) {
     this.physicsGroup.getChildren().forEach((playerBody: PlayerBody) => {

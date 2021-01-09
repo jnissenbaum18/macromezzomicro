@@ -3074,9 +3074,9 @@ performance-now@^2.1.0:
   version "2.1.0"
   resolved "https://registry.yarnpkg.com/performance-now/-/performance-now-2.1.0.tgz#6309f4e0e5fa913ec1c69307ae364b4b377c9e7b"
 
-phaser@^3.50.1:
-  version "3.50.1"
-  resolved "https://registry.yarnpkg.com/phaser/-/phaser-3.50.1.tgz#a45fcc31cc448f7ad3d3c408a80c65e0198fbad5"
+phaser@^3.51.0:
+  version "3.51.0"
+  resolved "https://registry.yarnpkg.com/phaser/-/phaser-3.51.0.tgz#b0c7ee2b21e795830d74f476dd30816a42b023bd"
   dependencies:
     eventemitter3 "^4.0.7"
     exports-loader "^1.1.1"

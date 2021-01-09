@@ -21,7 +21,55 @@ export default class PlayerControls {
     this.debugEnabled = false;
   }
   create() {
+    this.scene.input.keyboard.on("keydown-W", (event: any) => {
+      if (this.player.state === PLAYER_STATE.inGameMicro) {
+        this.player.playerPhysics.sprite.setVelocityY(
+          -this.player.playerVelocity
+        );
+      }
+    });
+    this.scene.input.keyboard.on("keyup-W", (event: any) => {
+      if (this.player.state === PLAYER_STATE.inGameMicro) {
+        this.player.playerPhysics.sprite.setVelocityY(0);
+      }
+    });
     this.scene.input.keyboard.on("keydown-A", (event: any) => {
+      if (this.player.state === PLAYER_STATE.inGameMicro) {
+        this.player.playerPhysics.sprite.setVelocityX(
+          -this.player.playerVelocity
+        );
+      }
+    });
+    this.scene.input.keyboard.on("keyup-A", (event: any) => {
+      if (this.player.state === PLAYER_STATE.inGameMicro) {
+        this.player.playerPhysics.sprite.setVelocityX(0);
+      }
+    });
+    this.scene.input.keyboard.on("keydown-S", (event: any) => {
+      if (this.player.state === PLAYER_STATE.inGameMicro) {
+        this.player.playerPhysics.sprite.setVelocityY(
+          this.player.playerVelocity
+        );
+      }
+    });
+    this.scene.input.keyboard.on("keyup-S", (event: any) => {
+      if (this.player.state === PLAYER_STATE.inGameMicro) {
+        this.player.playerPhysics.sprite.setVelocityY(0);
+      }
+    });
+    this.scene.input.keyboard.on("keydown-D", (event: any) => {
+      if (this.player.state === PLAYER_STATE.inGameMicro) {
+        this.player.playerPhysics.sprite.setVelocityX(
+          this.player.playerVelocity
+        );
+      }
+    });
+    this.scene.input.keyboard.on("keyup-D", (event: any) => {
+      if (this.player.state === PLAYER_STATE.inGameMicro) {
+        this.player.playerPhysics.sprite.setVelocityX(0);
+      }
+    });
+    this.scene.input.keyboard.on("keydown-C", (event: any) => {
       if (this.debugEnabled) {
         this.player.setPlayerState(PLAYER_STATE.inGameMacro);
       }
@@ -89,6 +137,7 @@ export default class PlayerControls {
   update(time: any, delta: any) {
     if (this.player.state === PLAYER_STATE.inGameMicro) {
       this.cameraControls.update(delta);
+      // this.player.playerPhysics.sprite.body.velocity.normalize().scale(100);
     }
     if (this.player.state === PLAYER_STATE.inGameMacro) {
       // this.cameraControls.update(delta);

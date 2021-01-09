@@ -29,7 +29,7 @@ export default class ServerScene extends Phaser.Scene {
     this.players = new Players(this);
     this.worldMap = new WorldMap();
     this.worldMap.createWorldMap();
-    this.io.createEvents(this.players, this.worldMap.mapTiles);
+    this.io.createEvents(this.players, this.worldMap.tiledMap);
   }
   update() {
     // this.players.updatePlayers();

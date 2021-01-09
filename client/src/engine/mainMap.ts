@@ -1,15 +1,15 @@
 import * as Phaser from "phaser";
-import { IMapTiles } from "../../../server/src/logic/worldMap";
+import { ITiledMap } from "../../../server/src/logic/worldMap";
 
 export default class MainMap {
   scene: Phaser.Scene;
   public map: Phaser.Tilemaps.Tilemap;
   marker: Phaser.GameObjects.Graphics;
   objectLayer: Phaser.Tilemaps.TilemapLayer;
-  constructor(scene: Phaser.Scene, mapTiles: IMapTiles) {
+  constructor(scene: Phaser.Scene, mapTiles: ITiledMap) {
     this.scene = scene;
     this.map = scene.make.tilemap({
-      // data: mapTiles,
+      //   data: mapTiles,
       key: "multiple-layers-map",
       tileWidth: 64,
       tileHeight: 64,

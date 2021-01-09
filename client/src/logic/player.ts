@@ -1,3 +1,4 @@
+import PlayerPhysics from "../engine/playerPhysics";
 export enum PLAYER_STATE {
   inMenu = "inMenu",
   inGameMacro = "inGameMacro",
@@ -7,8 +8,12 @@ export enum PLAYER_STATE {
 
 export default class Player {
   state: PLAYER_STATE;
-  constructor() {
+  playerPhysics: PlayerPhysics;
+  playerVelocity: number;
+  constructor(playerPhysics: PlayerPhysics) {
     this.state = PLAYER_STATE.inMenu;
+    this.playerPhysics = playerPhysics;
+    this.playerVelocity = 100;
   }
   setPlayerState(state: PLAYER_STATE) {
     this.state = state;

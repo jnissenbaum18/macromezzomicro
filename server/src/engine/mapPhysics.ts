@@ -1,15 +1,15 @@
 import * as Phaser from "phaser";
 
-import { IMapTiles } from "../logic/worldMap";
+import { ITiledMap } from "../logic/worldMap";
 
 export default class MapPhysics {
   scene: Phaser.Scene;
   constructor(scene: Phaser.Scene) {
     this.scene = scene;
   }
-  generateMap(level: IMapTiles) {
+  generateMap(level: ITiledMap) {
     const map = this.scene.make.tilemap({
-      data: level,
+      // data: level,
       tileWidth: 16,
       tileHeight: 16,
     });

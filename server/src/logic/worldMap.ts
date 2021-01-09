@@ -1,35 +1,55 @@
-export type IMapTiles = number[][];
+// import * as TileMap from "../assets/tilemaps/multiple-layers.json";
+
+export interface ITiledMapLayer {
+  data: string;
+  encoding: string;
+  height: number;
+  name: string;
+  opacity: number;
+  type: string;
+  visible: boolean;
+  width: number;
+  x: number;
+  y: number;
+}
+
+export interface ITiledMapTileset {
+  columns: number;
+  firstgid: number;
+  image: string;
+  imageheight: number;
+  imagewidth: number;
+  margin: number;
+  name: string;
+  spacing: number;
+  tilecount: number;
+  tileheight: number;
+  tilewidth: number;
+}
+
+export interface ITiledMap {
+  height: number;
+  layers: ITiledMapLayer[];
+  nextobjectid: number;
+  orientation: string;
+  renderorder: string;
+  tiledversion: string;
+  tileheight: number;
+  tilesets: ITiledMapTileset[];
+  tilewidth: number;
+  type: string;
+  version: number;
+  width: number;
+}
 
 export default class WorldMap {
-  public mapTiles: IMapTiles;
+  public tiledMap: any;
+  // public tiledMap: ITiledMap;
   constructor() {
-    this.mapTiles = [];
+    // this.tiledMap = TileMap;
   }
   createWorldMap() {
     // prettier-ignore
-    this.mapTiles = [
-        [  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,   0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0 ],
-        [  0,  1,  2,  3,  0,  0,  0,  1,  2,  3,  0,   0,  1,  2,  3,  0,  0,  0,  1,  2,  3,  0 ],
-        [  0,  5,  6,  7,  0,  0,  0,  5,  6,  7,  0,   0,  5,  6,  7,  0,  0,  0,  5,  6,  7,  0 ],
-        [  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,   0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0 ],
-        [  0,  0,  0, 14, 13, 14,  0,  0,  0,  0,  0,   0,  0,  0, 14, 13, 14,  0,  0,  0,  0,  0 ],
-        [  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,   0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0 ],
-        [  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,   0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0 ],
-        [  0,  0, 14, 14, 14, 14, 14,  0,  0,  0, 15,   0,  0, 14, 14, 14, 14, 14,  0,  0,  0, 15 ],
-        [  0,  0,  0,  0,  0,  0,  0,  0,  0, 15, 15,   0,  0,  0,  0,  0,  0,  0,  0,  0, 15, 15 ],
-        [ 35, 36, 37,  0,  0,  0,  0,  0, 15, 15, 15,  35, 36, 37,  0,  0,  0,  0,  0, 15, 15, 15 ],
-        [ 39, 39, 39, 39, 39, 39, 39, 39, 39, 39, 39,  39, 39, 39, 39, 39, 39, 39, 39, 39, 39, 39 ],
-        [  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,   0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0 ],
-        [  0,  1,  2,  3,  0,  0,  0,  1,  2,  3,  0,   0,  1,  2,  3,  0,  0,  0,  1,  2,  3,  0 ],
-        [  0,  5,  6,  7,  0,  0,  0,  5,  6,  7,  0,   0,  5,  6,  7,  0,  0,  0,  5,  6,  7,  0 ],
-        [  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,   0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0 ],
-        [  0,  0,  0, 14, 13, 14,  0,  0,  0,  0,  0,   0,  0,  0, 14, 13, 14,  0,  0,  0,  0,  0 ],
-        [  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,   0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0 ],
-        [  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,   0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0 ],
-        [  0,  0, 14, 14, 14, 14, 14,  0,  0,  0, 15,   0,  0, 14, 14, 14, 14, 14,  0,  0,  0, 15 ],
-        [  0,  0,  0,  0,  0,  0,  0,  0,  0, 15, 15,   0,  0,  0,  0,  0,  0,  0,  0,  0, 15, 15 ],
-        [ 35, 36, 37,  0,  0,  0,  0,  0, 15, 15, 15,  35, 36, 37,  0,  0,  0,  0,  0, 15, 15, 15 ],
-        [ 39, 39, 39, 39, 39, 39, 39, 39, 39, 39, 39,  39, 39, 39, 39, 39, 39, 39, 39, 39, 39, 39 ]
-    ];
+    
   }
 }

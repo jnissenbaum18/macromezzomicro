@@ -2,11 +2,12 @@ const jsdomWindow: any = window;
 const io = jsdomWindow.io;
 
 import { GAME_EVENTS } from "../../server/src/engine/io";
-import { IMapTiles } from "../../server/src/logic/worldMap";
+import { ITiledMap } from "../../server/src/logic/worldMap";
 
 import MainCamera from "./engine/mainCamera";
 import MainMap from "./engine/mainMap";
 import PlayerControls from "./engine/playerControls";
+import PlayerPhysics from "./engine/playerPhysics";
 import Player, { PLAYER_STATE } from "./logic/player";
 import MapPhysics from "../../server/src/engine/mapPhysics";
 
@@ -16,6 +17,7 @@ export default class ClientScene extends Phaser.Scene {
   mainMap!: MainMap;
   player!: Player;
   playerControls!: PlayerControls;
+  playerPhysics!: PlayerPhysics;
   debugEnabled: boolean;
   constructor() {
     super("ClientScene");
@@ -32,12 +34,23 @@ export default class ClientScene extends Phaser.Scene {
       "multiple-layers-map",
       "assets/tilemaps/maps/multiple-layers.json"
     );
+    this.load.spritesheet(
+      "player",
+      "../assets/spritesheets/0x72-industrial-player-32px-extruded.png",
+      {
+        frameWidth: 32,
+        frameHeight: 32,
+        margin: 1,
+        spacing: 2,
+      }
+    );
   }
   create() {
     console.log("client scene created");
 
     //Init game logic
-    this.player = new Player();
+    this.playerPhysics = new PlayerPhysics(this);
+    this.player = new Player(this.playerPhysics);
 
     //Init engine
     this.socket = io();
@@ -54,7 +67,7 @@ export default class ClientScene extends Phaser.Scene {
     this.player.setPlayerState(PLAYER_STATE.inGameMicro);
 
     //Establish IO connection and generate game
-    this.socket.on(GAME_EVENTS.newMap, (mapTiles: IMapTiles) => {
+    this.socket.on(GAME_EVENTS.newMap, (mapTiles: ITiledMap) => {
       this.mainMap = new MainMap(this, mapTiles);
       this.mainCamera.setSceneBounds(this.mainMap.map);
     });
