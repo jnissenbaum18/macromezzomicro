@@ -7,7 +7,7 @@ import { ITiledMap } from "../../server/src/logic/worldMap";
 import MainCamera from "./engine/mainCamera";
 import MainMap from "./engine/mainMap";
 import PlayerControls from "./engine/playerControls";
-import PlayerPhysics from "./engine/playerPhysics";
+import Unit from "./engine/unit";
 import Player, { PLAYER_STATE } from "./logic/player";
 import MapPhysics from "../../server/src/engine/mapPhysics";
 
@@ -17,7 +17,7 @@ export default class ClientScene extends Phaser.Scene {
   mainMap!: MainMap;
   player!: Player;
   playerControls!: PlayerControls;
-  playerPhysics!: PlayerPhysics;
+  unit!: Unit;
   debugEnabled: boolean;
   constructor() {
     super("ClientScene");
@@ -30,12 +30,13 @@ export default class ClientScene extends Phaser.Scene {
       "kenny_platformer_64x64",
       "assets/tilemaps/tiles/kenny_platformer_64x64.png"
     );
+    this.load.image("red_circle", "assets/columns-red.png");
     this.load.tilemapTiledJSON(
       "multiple-layers-map",
       "assets/tilemaps/maps/multiple-layers.json"
     );
     this.load.spritesheet(
-      "player",
+      "unit",
       "../assets/spritesheets/0x72-industrial-player-32px-extruded.png",
       {
         frameWidth: 32,
@@ -49,8 +50,8 @@ export default class ClientScene extends Phaser.Scene {
     console.log("client scene created");
 
     //Init game logic
-    this.playerPhysics = new PlayerPhysics(this);
-    this.player = new Player(this.playerPhysics);
+    this.unit = new Unit(this);
+    this.player = new Player(this.unit);
 
     //Init engine
     this.socket = io();
@@ -80,6 +81,7 @@ export default class ClientScene extends Phaser.Scene {
   update(time: any, delta: any) {
     this.playerControls.setDebugEnabled(this.debugEnabled);
     this.playerControls.update(time, delta);
+    this.unit.update();
     // if (this.player.state === PLAYER_STATE.inGameMicro) {
     //   this.microControls.setMicroEnabled(true);
     //   this.microControls.update(time, delta);
