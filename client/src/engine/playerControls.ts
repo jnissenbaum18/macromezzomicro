@@ -23,11 +23,15 @@ export default class PlayerControls {
         (
           object: Phaser.Physics.Arcade.Body | Phaser.Physics.Arcade.StaticBody
         ) => {
-          if (object.gameObject.name === this.player.unit.sprite.name) {
-            this.player.unit.setIsSelected(true);
-          } else {
-            this.player.unit.setIsSelected(false);
+          console.log("name ", object.gameObject.name);
+          if (object.gameObject.name === "unit") {
+            this.player.unit.isSelected = true;
           }
+          // if (object.gameObject.name === this.player.unit.sprite.name) {
+          //   this.player.unit.setIsSelected(true);
+          // } else {
+          //   this.player.unit.setIsSelected(false);
+          // }
         }
       );
 
@@ -38,55 +42,55 @@ export default class PlayerControls {
   create() {
     this.scene.input.keyboard.on("keydown-W", (event: any) => {
       if (this.player.state === PLAYER_STATE.inGameMicro) {
-        this.player.unit.sprite.setVelocityY(-this.player.playerVelocity);
+        this.player.unit.setVelocity(null, -this.player.unit.defaultVelocity);
       }
     });
     this.scene.input.keyboard.on("keyup-W", (event: any) => {
       if (this.player.state === PLAYER_STATE.inGameMicro) {
-        this.player.unit.sprite.setVelocityY(0);
+        this.player.unit.setVelocity(null, 0);
       }
     });
     this.scene.input.keyboard.on("keydown-A", (event: any) => {
       if (this.player.state === PLAYER_STATE.inGameMicro) {
-        this.player.unit.sprite.setVelocityX(-this.player.playerVelocity);
+        this.player.unit.setVelocity(-this.player.unit.defaultVelocity);
       }
     });
     this.scene.input.keyboard.on("keyup-A", (event: any) => {
       if (this.player.state === PLAYER_STATE.inGameMicro) {
-        this.player.unit.sprite.setVelocityX(0);
+        this.player.unit.setVelocity(0);
       }
     });
     this.scene.input.keyboard.on("keydown-S", (event: any) => {
       if (this.player.state === PLAYER_STATE.inGameMicro) {
-        this.player.unit.sprite.setVelocityY(this.player.playerVelocity);
+        this.player.unit.setVelocity(null, this.player.unit.defaultVelocity);
       }
     });
     this.scene.input.keyboard.on("keyup-S", (event: any) => {
       if (this.player.state === PLAYER_STATE.inGameMicro) {
-        this.player.unit.sprite.setVelocityY(0);
+        this.player.unit.setVelocity(null, 0);
       }
     });
     this.scene.input.keyboard.on("keydown-D", (event: any) => {
       if (this.player.state === PLAYER_STATE.inGameMicro) {
-        this.player.unit.sprite.setVelocityX(this.player.playerVelocity);
+        this.player.unit.setVelocity(this.player.unit.defaultVelocity);
       }
     });
     this.scene.input.keyboard.on("keyup-D", (event: any) => {
       if (this.player.state === PLAYER_STATE.inGameMicro) {
-        this.player.unit.sprite.setVelocityX(0);
+        this.player.unit.setVelocity(0);
       }
     });
-    this.scene.input.keyboard.on("keydown-C", (event: any) => {
+    this.scene.input.keyboard.on("keydown-ONE", (event: any) => {
       if (this.debugEnabled) {
         this.player.setPlayerState(PLAYER_STATE.inGameMacro);
       }
     });
-    this.scene.input.keyboard.on("keydown-E", (event: any) => {
+    this.scene.input.keyboard.on("keydown-TWO", (event: any) => {
       if (this.debugEnabled) {
         this.player.setPlayerState(PLAYER_STATE.inGameMezzo);
       }
     });
-    this.scene.input.keyboard.on("keydown-I", (event: any) => {
+    this.scene.input.keyboard.on("keydown-THREE", (event: any) => {
       if (this.debugEnabled) {
         this.player.setPlayerState(PLAYER_STATE.inGameMicro);
       }

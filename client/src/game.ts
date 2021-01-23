@@ -65,7 +65,7 @@ export default class ClientScene extends Phaser.Scene {
 
     this.playerControls.create();
 
-    this.player.setPlayerState(PLAYER_STATE.inGameMicro);
+    this.player.setPlayerState(PLAYER_STATE.inGameMacro);
 
     //Establish IO connection and generate game
     this.socket.on(GAME_EVENTS.newMap, (mapTiles: ITiledMap) => {
