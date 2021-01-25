@@ -43,7 +43,7 @@ export default class Unit {
     this.outline.lineBetween(tr.x + 10, tr.y - 10, br.x + 10, br.y + 10);
     this.outline.lineBetween(bl.x - 10, bl.y + 10, br.x + 10, br.y + 10);
 
-    this._isSelected = true;
+    this._isSelected = false;
 
     //Necessary to override the type because we first create a container and then
     //give it the arcade physics property after creation

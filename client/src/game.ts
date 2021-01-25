@@ -68,21 +68,22 @@ export default class ClientScene extends Phaser.Scene {
     this.socket = io();
     this.mainCamera = new MainCamera(this);
 
-    this.playerControls = new PlayerControls(
-      this,
-      this.mainCamera,
-      this.player,
-      this.units
-    );
-
-    this.playerControls.create();
-
     this.player.setPlayerState(PLAYER_STATE.inGameMacro);
 
     //Establish IO connection and generate game
     this.socket.on(GAME_EVENTS.newMap, (mapTiles: ITiledMap) => {
       this.mainMap = new MainMap(this, mapTiles);
       this.mainCamera.setSceneBounds(this.mainMap.map);
+
+      this.playerControls = new PlayerControls(
+        this,
+        this.mainCamera,
+        this.player,
+        this.mainMap,
+        this.units
+      );
+
+      this.playerControls.create();
     });
 
     this.input.keyboard.on("keydown-BACKTICK", (event: any) => {
@@ -91,8 +92,10 @@ export default class ClientScene extends Phaser.Scene {
     });
   }
   update(time: any, delta: any) {
-    this.playerControls.setDebugEnabled(this.debugEnabled);
-    this.playerControls.update(time, delta);
+    if (this.playerControls) {
+      this.playerControls.setDebugEnabled(this.debugEnabled);
+      this.playerControls.update(time, delta);
+    }
     this.units.forEach((unit) => {
       unit.update();
     });

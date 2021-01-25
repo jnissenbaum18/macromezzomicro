@@ -4,6 +4,8 @@ import Player, { PLAYER_STATE } from "../logic/player";
 import MainCamera from "./mainCamera";
 import SelectionBox from "./selectionBox";
 import Unit from "./unit";
+import MainMap from "./mainMap";
+import BuildMarker from "./buildMarker";
 
 export default class PlayerControls {
   scene: Phaser.Scene;
@@ -11,41 +13,34 @@ export default class PlayerControls {
   debugEnabled: boolean;
   mainCamera: MainCamera;
   selectionBox: SelectionBox;
+  buildMarker: BuildMarker;
   cameraControls!: Phaser.Cameras.Controls.FixedKeyControl;
   gameUnits: Unit[];
+  mainMap: MainMap;
   constructor(
     scene: Phaser.Scene,
     mainCamera: MainCamera,
     player: Player,
+    mainMap: MainMap,
     gameUnits: Unit[]
   ) {
     this.scene = scene;
     this.player = player;
     this.mainCamera = mainCamera;
+    this.mainMap = mainMap;
     this.gameUnits = gameUnits;
-    this.selectionBox = new SelectionBox(this.scene, (selection) => {
-      //ToDo: this loop should be better optimized
-      this.gameUnits.forEach((unit) => (unit.isSelected = false));
-      selection.forEach(
-        (
-          object: Phaser.Physics.Arcade.Body | Phaser.Physics.Arcade.StaticBody
-        ) => {
-          const selectedUnit = this.gameUnits.find(
-            (unit) => unit.name === object.gameObject.name
-          );
-          if (selectedUnit) {
-            selectedUnit.isSelected = true;
-          } else {
-            console.error(
-              "Could not find selected unit: ",
-              object.gameObject.name
-            );
-          }
-        }
-      );
-
-      console.log("selected ", selection);
-    });
+    this.selectionBox = new SelectionBox(
+      this.scene,
+      (
+        selection: (
+          | Phaser.Physics.Arcade.Body
+          | Phaser.Physics.Arcade.StaticBody
+        )[]
+      ) => {
+        this.handleSelectionBox(selection);
+      }
+    );
+    this.buildMarker = new BuildMarker(this.scene, this.mainMap.objectLayer);
     this.debugEnabled = false;
   }
   create() {
@@ -87,6 +82,11 @@ export default class PlayerControls {
     this.scene.input.keyboard.on("keyup-D", (event: any) => {
       if (this.player.state === PLAYER_STATE.inGameMicro) {
         this.player.unit.setVelocity(0);
+      }
+    });
+    this.scene.input.keyboard.on("keydown-B", (event: any) => {
+      if (this.player.state === PLAYER_STATE.inGameMacro) {
+        this.buildMarker.isEnabled = !this.buildMarker.isEnabled;
       }
     });
     this.scene.input.keyboard.on("keydown-ONE", (event: any) => {
@@ -161,9 +161,41 @@ export default class PlayerControls {
     }
     if (this.player.state === PLAYER_STATE.inGameMacro) {
       // this.cameraControls.update(delta);
+      this.buildMarker.updateMarker();
     }
   }
   setDebugEnabled(enabled: boolean) {
     this.debugEnabled = enabled;
+  }
+  handleSelectionBox(
+    selection: (Phaser.Physics.Arcade.Body | Phaser.Physics.Arcade.StaticBody)[]
+  ) {
+    //ToDo: this loop should be better optimized
+    this.gameUnits.forEach((unit) => (unit.isSelected = false));
+    if (selection.length === 0) {
+      return;
+    }
+    selection.forEach(
+      (
+        object: Phaser.Physics.Arcade.Body | Phaser.Physics.Arcade.StaticBody
+      ) => {
+        if (!object.gameObject.name) {
+          //ToDo: implement a better method for determining if an object
+          //is a unit or not
+          return;
+        }
+        const selectedUnit = this.gameUnits.find(
+          (unit) => unit.name === object.gameObject.name
+        );
+        if (selectedUnit) {
+          selectedUnit.isSelected = true;
+        } else {
+          console.error(
+            "Could not find selected unit: ",
+            object.gameObject.name
+          );
+        }
+      }
+    );
   }
 }
