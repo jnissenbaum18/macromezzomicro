@@ -1,22 +1,34 @@
 import * as Phaser from "phaser";
 
+export interface IUnitConfig {
+  name: string;
+  textureKey: string;
+  spawnX: number;
+  spawnY: number;
+}
+
 export default class Unit {
   scene: Phaser.Scene;
   sprite: Phaser.Types.Physics.Arcade.SpriteWithDynamicBody;
   container: Phaser.GameObjects.Container &
     Phaser.Types.Physics.Arcade.GameObjectWithDynamicBody;
-  _isSelected: boolean;
   outline: Phaser.GameObjects.Graphics;
+  name: string;
+  private _isSelected: boolean;
   private _xVelocity: number;
   private _yVelocity: number;
   private _defaultVelocity: number;
-  constructor(scene: Phaser.Scene) {
+  constructor(scene: Phaser.Scene, config: IUnitConfig) {
+    const { name, textureKey, spawnX, spawnY } = config;
     this.scene = scene;
+    this.name = name;
+
+    //Once the sprite is added to the container, the sprite
+    //x/y position will be relative to the container
     this.sprite = scene.physics.add
-      .sprite(0, 0, "unit", 0)
-      //   .setDrag(1000, 0)
+      .sprite(0, 0, textureKey, 0)
       .setMaxVelocity(400, 400)
-      .setName("unit");
+      .setName(name);
 
     this.outline = scene.add.graphics();
     this.outline.lineStyle(2, 0x00ff00, 1);
@@ -31,11 +43,11 @@ export default class Unit {
     this.outline.lineBetween(tr.x + 10, tr.y - 10, br.x + 10, br.y + 10);
     this.outline.lineBetween(bl.x - 10, bl.y + 10, br.x + 10, br.y + 10);
 
-    this._isSelected = false;
+    this._isSelected = true;
 
     //Necessary to override the type because we first create a container and then
     //give it the arcade physics property after creation
-    this.container = this.scene.add.container(50, 50, [
+    this.container = this.scene.add.container(spawnX, spawnY, [
       this.sprite,
       this.outline,
     ]) as Phaser.GameObjects.Container &
@@ -60,7 +72,6 @@ export default class Unit {
     if (typeof yVelocity !== "number") {
       yVelocity = this._yVelocity;
     }
-    console.log("set velocity ", xVelocity, yVelocity);
     this.container.body.setVelocity(xVelocity, yVelocity);
     this._xVelocity = xVelocity;
     this._yVelocity = yVelocity;
@@ -72,6 +83,9 @@ export default class Unit {
   }
   get yVelocity() {
     return this._yVelocity;
+  }
+  get isSelected() {
+    return this._isSelected;
   }
   set isSelected(isSelected: boolean) {
     this._isSelected = isSelected;

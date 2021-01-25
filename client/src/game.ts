@@ -7,8 +7,9 @@ import { ITiledMap } from "../../server/src/logic/worldMap";
 import MainCamera from "./engine/mainCamera";
 import MainMap from "./engine/mainMap";
 import PlayerControls from "./engine/playerControls";
-import Unit from "./engine/unit";
+import Unit, { IUnitConfig } from "./engine/unit";
 import Player, { PLAYER_STATE } from "./logic/player";
+import Minion from "./logic/minion";
 import MapPhysics from "../../server/src/engine/mapPhysics";
 
 export default class ClientScene extends Phaser.Scene {
@@ -17,7 +18,7 @@ export default class ClientScene extends Phaser.Scene {
   mainMap!: MainMap;
   player!: Player;
   playerControls!: PlayerControls;
-  unit!: Unit;
+  units!: Unit[];
   debugEnabled: boolean;
   constructor() {
     super("ClientScene");
@@ -50,8 +51,18 @@ export default class ClientScene extends Phaser.Scene {
     console.log("client scene created");
 
     //Init game logic
-    this.unit = new Unit(this);
-    this.player = new Player(this.unit);
+    const playerUnit = new Unit(this, {
+      name: "player",
+      textureKey: "unit",
+      spawnX: 100,
+      spawnY: 100,
+    });
+    this.player = new Player(playerUnit);
+
+    const minions = spawnMinions(this);
+    const minionUnits = minions.map((minion) => minion.unit);
+
+    this.units = [playerUnit, ...minionUnits];
 
     //Init engine
     this.socket = io();
@@ -60,7 +71,8 @@ export default class ClientScene extends Phaser.Scene {
     this.playerControls = new PlayerControls(
       this,
       this.mainCamera,
-      this.player
+      this.player,
+      this.units
     );
 
     this.playerControls.create();
@@ -81,7 +93,9 @@ export default class ClientScene extends Phaser.Scene {
   update(time: any, delta: any) {
     this.playerControls.setDebugEnabled(this.debugEnabled);
     this.playerControls.update(time, delta);
-    this.unit.update();
+    this.units.forEach((unit) => {
+      unit.update();
+    });
     // if (this.player.state === PLAYER_STATE.inGameMicro) {
     //   this.microControls.setMicroEnabled(true);
     //   this.microControls.update(time, delta);
@@ -94,6 +108,22 @@ export default class ClientScene extends Phaser.Scene {
     //   }
     // }
   }
+}
+
+function spawnMinions(scene: Phaser.Scene): Minion[] {
+  const minions: Minion[] = [];
+  for (let index = 2; index < 7; index++) {
+    const minionConfig: IUnitConfig = {
+      name: `Minion-${index}`,
+      textureKey: "unit",
+      spawnX: index * 100,
+      spawnY: index * 100,
+    };
+    const minionUnit = new Unit(scene, minionConfig);
+    const minion = new Minion(minionUnit);
+    minions.push(minion);
+  }
+  return minions;
 }
 
 const config = {
