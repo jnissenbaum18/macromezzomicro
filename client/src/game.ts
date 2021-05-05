@@ -11,6 +11,7 @@ import Unit, { IUnitConfig } from "./engine/unit";
 import Player, { PLAYER_STATE } from "./logic/player";
 import Minion from "./logic/minion";
 import MapPhysics from "../../server/src/engine/mapPhysics";
+import { findUnitFromObject } from "./engine/utils";
 
 export default class ClientScene extends Phaser.Scene {
   socket: any;
@@ -63,12 +64,28 @@ export default class ClientScene extends Phaser.Scene {
     const minionUnits = minions.map((minion) => minion.unit);
 
     this.units = [playerUnit, ...minionUnits];
+    const unitContainers = this.units.map(({ container }) => container);
 
+    //All units collide with each other
+    this.physics.add.collider(
+      playerUnit.container,
+      unitContainers,
+      (
+        playerContainer: Phaser.Types.Physics.Arcade.GameObjectWithBody,
+        collidedContainer
+      ) => {
+        console.log(playerContainer, collidedContainer);
+        const playerUnit = findUnitFromObject(playerContainer, this.units);
+        const collidedUnit = findUnitFromObject(collidedContainer, this.units);
+        playerUnit?.setVelocity(0, 0);
+        collidedUnit?.setVelocity(0, 0);
+      }
+    );
     //Init engine
     this.socket = io();
     this.mainCamera = new MainCamera(this);
 
-    this.player.setPlayerState(PLAYER_STATE.inGameMacro);
+    this.player.setPlayerState(PLAYER_STATE.inGameMicro);
 
     //Establish IO connection and generate game
     this.socket.on(GAME_EVENTS.newMap, (mapTiles: ITiledMap) => {
@@ -88,7 +105,12 @@ export default class ClientScene extends Phaser.Scene {
 
     this.input.keyboard.on("keydown-BACKTICK", (event: any) => {
       this.debugEnabled = !this.debugEnabled;
-      console.log("toggle debug mode, set to: ", this.debugEnabled);
+      console.log(`toggle debug mode, set to: ${this.debugEnabled}
+      Common debug hotkeys:
+      Q: log debug vars
+      1: set player to macro state
+      2: set player to mezzo state
+      3: set player to micro state`);
     });
   }
   update(time: any, delta: any) {

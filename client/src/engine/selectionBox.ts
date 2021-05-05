@@ -35,6 +35,9 @@ export default class SelectionBox {
     pointer: Phaser.Input.Pointer,
     currentlyOver: Phaser.GameObjects.GameObject[]
   ) {
+    //clear previous selection
+    this.selectionHandler([]);
+
     this.selection.x = pointer.x;
     this.selection.y = pointer.y;
   }

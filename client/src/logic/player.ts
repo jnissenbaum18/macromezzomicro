@@ -17,4 +17,7 @@ export default class Player {
   setPlayerState(state: PLAYER_STATE) {
     this.state = state;
   }
+  onUnitCollision(units: Unit[]) {
+    this.unit.setVelocity(0, 0);
+  }
 }

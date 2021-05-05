@@ -52,6 +52,8 @@ export default class Unit {
       this.outline,
     ]) as Phaser.GameObjects.Container &
       Phaser.Types.Physics.Arcade.GameObjectWithDynamicBody;
+    this.container.setName(name);
+
     this.scene.physics.world.enable(this.container, 0); //DYNAMIC_BODY = 0, STATIC_BODY = 1
 
     this.container.setSize(64, 64);

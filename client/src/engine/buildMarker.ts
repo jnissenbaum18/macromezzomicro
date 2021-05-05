@@ -17,7 +17,6 @@ export default class BuildMarker {
     this.marker.strokeRect(0, 0, 64, 64);
     this.marker.lineStyle(3, 0xff4f78, 1);
     this.marker.strokeRect(0, 0, 64, 64);
-
     this._isEnabled = false;
   }
   get isEnabled() {

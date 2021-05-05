@@ -6,6 +6,7 @@ import SelectionBox from "./selectionBox";
 import Unit from "./unit";
 import MainMap from "./mainMap";
 import BuildMarker from "./buildMarker";
+import { findUnitFromObject } from "./utils";
 
 export default class PlayerControls {
   scene: Phaser.Scene;
@@ -106,7 +107,7 @@ export default class PlayerControls {
     });
     this.scene.input.keyboard.on("keydown-Q", (event: any) => {
       if (this.debugEnabled) {
-        console.log(this.player.state);
+        console.log("Debug vars: ", { state: this.player.state });
       }
     });
 
@@ -179,13 +180,9 @@ export default class PlayerControls {
       (
         object: Phaser.Physics.Arcade.Body | Phaser.Physics.Arcade.StaticBody
       ) => {
-        if (!object.gameObject.name) {
-          //ToDo: implement a better method for determining if an object
-          //is a unit or not
-          return;
-        }
-        const selectedUnit = this.gameUnits.find(
-          (unit) => unit.name === object.gameObject.name
+        const selectedUnit = findUnitFromObject(
+          object.gameObject,
+          this.gameUnits
         );
         if (selectedUnit) {
           selectedUnit.isSelected = true;
