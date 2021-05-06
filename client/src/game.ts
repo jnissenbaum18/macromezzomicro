@@ -128,7 +128,7 @@ export default class ClientScene extends Phaser.Scene {
       this.player.unit.container,
       this.mainMap.groundLayer,
       (playerContainer, tileObject) => {
-        console.log("collided with tile");
+        console.log("player collided with tile");
       }
     );
 
@@ -137,7 +137,7 @@ export default class ClientScene extends Phaser.Scene {
       this.player.unit.container,
       this.mainMap.objectLayer,
       (playerContainer, tileObject) => {
-        console.log("collided with object");
+        console.log("player collided with object");
       }
     );
   }
