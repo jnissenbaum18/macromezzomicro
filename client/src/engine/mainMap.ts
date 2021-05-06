@@ -5,6 +5,7 @@ export default class MainMap {
   scene: Phaser.Scene;
   public map: Phaser.Tilemaps.Tilemap;
   objectLayer: Phaser.Tilemaps.TilemapLayer;
+  groundLayer: Phaser.Tilemaps.TilemapLayer;
   constructor(scene: Phaser.Scene, mapTiles: ITiledMap) {
     this.scene = scene;
     this.map = scene.make.tilemap({
@@ -25,10 +26,15 @@ export default class MainMap {
     platformLayer.alpha = 0.5;
     stuffLayer.alpha = 0.5;
 
+    //Define which tile indexes have collision
+    rockLayer.setCollisionBetween(0, 100);
+    platformLayer.setCollisionBetween(0, 100);
+
     // When you create a layer, that becomes the currently 'selected' layer within the map. That
     // means any tile operation on the map right now will be operating on 'Stuff Layer'.
     this.selectLayer(platformLayer);
     this.objectLayer = platformLayer;
+    this.groundLayer = rockLayer;
   }
   selectLayer(layer: Phaser.Tilemaps.TilemapLayer) {
     this.map.setLayer(layer);

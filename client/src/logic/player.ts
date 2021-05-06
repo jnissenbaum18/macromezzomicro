@@ -1,4 +1,5 @@
 import Unit from "../engine/unit";
+
 export enum PLAYER_STATE {
   inMenu = "inMenu",
   inGameMacro = "inGameMacro",
@@ -17,7 +18,7 @@ export default class Player {
   setPlayerState(state: PLAYER_STATE) {
     this.state = state;
   }
-  onUnitCollision(units: Unit[]) {
+  onCollision(units: Unit[]) {
     this.unit.setVelocity(0, 0);
   }
 }

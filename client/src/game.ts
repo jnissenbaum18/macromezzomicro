@@ -10,6 +10,7 @@ import PlayerControls from "./engine/playerControls";
 import Unit, { IUnitConfig } from "./engine/unit";
 import Player, { PLAYER_STATE } from "./logic/player";
 import Minion from "./logic/minion";
+import MapTile from "./engine/mapTile";
 import MapPhysics from "../../server/src/engine/mapPhysics";
 import { findUnitFromObject } from "./engine/utils";
 
@@ -18,6 +19,8 @@ export default class ClientScene extends Phaser.Scene {
   mainCamera!: MainCamera;
   mainMap!: MainMap;
   player!: Player;
+  minions!: Minion[];
+  mapTiles!: MapTile[];
   playerControls!: PlayerControls;
   units!: Unit[];
   debugEnabled: boolean;
@@ -59,28 +62,12 @@ export default class ClientScene extends Phaser.Scene {
       spawnY: 100,
     });
     this.player = new Player(playerUnit);
+    this.minions = spawnMinions(this);
+    this.units = [
+      this.player.unit,
+      ...this.minions.map((minion) => minion.unit),
+    ];
 
-    const minions = spawnMinions(this);
-    const minionUnits = minions.map((minion) => minion.unit);
-
-    this.units = [playerUnit, ...minionUnits];
-    const unitContainers = this.units.map(({ container }) => container);
-
-    //All units collide with each other
-    this.physics.add.collider(
-      playerUnit.container,
-      unitContainers,
-      (
-        playerContainer: Phaser.Types.Physics.Arcade.GameObjectWithBody,
-        collidedContainer
-      ) => {
-        console.log(playerContainer, collidedContainer);
-        const playerUnit = findUnitFromObject(playerContainer, this.units);
-        const collidedUnit = findUnitFromObject(collidedContainer, this.units);
-        playerUnit?.setVelocity(0, 0);
-        collidedUnit?.setVelocity(0, 0);
-      }
-    );
     //Init engine
     this.socket = io();
     this.mainCamera = new MainCamera(this);
@@ -88,8 +75,9 @@ export default class ClientScene extends Phaser.Scene {
     this.player.setPlayerState(PLAYER_STATE.inGameMicro);
 
     //Establish IO connection and generate game
-    this.socket.on(GAME_EVENTS.newMap, (mapTiles: ITiledMap) => {
-      this.mainMap = new MainMap(this, mapTiles);
+    this.socket.on(GAME_EVENTS.newMap, (tiledMap: ITiledMap) => {
+      this.mainMap = new MainMap(this, tiledMap);
+      this.mapTiles = [];
       this.mainCamera.setSceneBounds(this.mainMap.map);
 
       this.playerControls = new PlayerControls(
@@ -101,6 +89,7 @@ export default class ClientScene extends Phaser.Scene {
       );
 
       this.playerControls.create();
+      this.createColliders();
     });
 
     this.input.keyboard.on("keydown-BACKTICK", (event: any) => {
@@ -113,6 +102,44 @@ export default class ClientScene extends Phaser.Scene {
       3: set player to micro state
       B: enable build marker`);
     });
+  }
+  createColliders() {
+    /* I'm not happy with how much looping is going on here.
+    Need to refactor with a JS Map or Set */
+
+    //Players collide with minions
+    this.physics.add.collider(
+      this.player.unit.container,
+      this.minions.map((minion) => minion.unit.container),
+      (playerContainer, minionContainer) => {
+        console.log("minion collision");
+        this.player.onCollision(this.units);
+        const collidedMinion = this.minions.find(
+          (minion) =>
+            minion.unit.name ===
+            findUnitFromObject(minionContainer, this.units)?.name
+        );
+        collidedMinion?.onCollision(this.units);
+      }
+    );
+
+    //Players collide with tiles
+    this.physics.add.collider(
+      this.player.unit.container,
+      this.mainMap.groundLayer,
+      (playerContainer, tileObject) => {
+        console.log("collided with tile");
+      }
+    );
+
+    //Players collide with objects
+    this.physics.add.collider(
+      this.player.unit.container,
+      this.mainMap.objectLayer,
+      (playerContainer, tileObject) => {
+        console.log("collided with object");
+      }
+    );
   }
   update(time: any, delta: any) {
     if (this.playerControls) {
