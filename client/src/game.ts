@@ -110,7 +110,8 @@ export default class ClientScene extends Phaser.Scene {
       Q: log debug vars
       1: set player to macro state
       2: set player to mezzo state
-      3: set player to micro state`);
+      3: set player to micro state
+      B: enable build marker`);
     });
   }
   update(time: any, delta: any) {

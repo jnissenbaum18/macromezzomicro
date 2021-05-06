@@ -107,7 +107,10 @@ export default class PlayerControls {
     });
     this.scene.input.keyboard.on("keydown-Q", (event: any) => {
       if (this.debugEnabled) {
-        console.log("Debug vars: ", { state: this.player.state });
+        console.log("Debug vars: ", {
+          state: this.player.state,
+          buildMarkerEnabled: this.buildMarker.isEnabled,
+        });
       }
     });
 
@@ -118,7 +121,11 @@ export default class PlayerControls {
         currentlyOver: Phaser.GameObjects.GameObject[]
       ) => {
         if (this.player.state === PLAYER_STATE.inGameMacro) {
-          this.selectionBox.handlePointerDown(pointer, currentlyOver);
+          if (this.buildMarker.isEnabled) {
+            this.buildMarker.createTile();
+          } else {
+            this.selectionBox.handlePointerDown(pointer, currentlyOver);
+          }
         }
       }
     );
@@ -129,7 +136,13 @@ export default class PlayerControls {
         currentlyOver: Phaser.GameObjects.GameObject[]
       ) => {
         if (this.player.state === PLAYER_STATE.inGameMacro) {
-          this.selectionBox.handlePointerMove(pointer, currentlyOver);
+          if (this.buildMarker.isEnabled && pointer.isDown) {
+            //ToDo: implement proper click-and-drag functionality
+            //Currently, this creates a new tile every tick
+            //this.buildMarker.createTile();
+          } else {
+            this.selectionBox.handlePointerMove(pointer, currentlyOver);
+          }
         }
       }
     );
