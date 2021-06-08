@@ -4,6 +4,8 @@ const io = jsdomWindow.io;
 import { GAME_EVENTS } from "../../server/src/engine/io";
 import { ITiledMap } from "../../server/src/logic/worldMap";
 
+import GameUI from "./scenes/gameUI";
+
 import MainCamera from "./engine/mainCamera";
 import MainMap from "./engine/mainMap";
 import PlayerControls from "./engine/playerControls";
@@ -13,6 +15,7 @@ import Minion from "./logic/minion";
 import MapTile from "./engine/mapTile";
 import MapPhysics from "../../server/src/engine/mapPhysics";
 import { findUnitFromObject } from "./engine/utils";
+import AlignGrid from "./engine/alignGrid";
 
 export default class ClientScene extends Phaser.Scene {
   socket: any;
@@ -90,6 +93,8 @@ export default class ClientScene extends Phaser.Scene {
 
       this.playerControls.create();
       this.createColliders();
+
+      this.scene.run("GameUI");
     });
 
     this.input.keyboard.on("keydown-BACKTICK", (event: any) => {
@@ -190,9 +195,7 @@ const config = {
     },
   },
   zoom: 1,
-  width: 800,
-  height: 800,
-  scene: ClientScene,
+  scene: [ClientScene, GameUI],
 };
 
 const game = new Phaser.Game(config);
